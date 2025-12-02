@@ -3,222 +3,210 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JokeMachine</title>
+    <title>Just for Laughs</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        /* Custom Keyframes for React-like animations */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.5s ease-out forwards;
-        }
-        
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: .5; }
-        }
-        .animate-pulse-custom {
-            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            -webkit-tap-highlight-color: transparent;
+            font-family: 'Nunito', sans-serif;
         }
-        
-        .card-transition {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        .joke-card {
+            font-family: 'Fredoka', sans-serif;
+            transition: transform 0.1s ease-in-out;
+            cursor: pointer;
+            user-select: none; /* Prevents text selection while clicking fast */
         }
-        
-        .bg-transition {
-            transition: background-image 0.7s ease-in-out;
+        .joke-card:active {
+            transform: scale(0.98);
+        }
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+        }
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .fade-exit {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.2s ease-in, transform 0.2s ease-in;
+        }
+        .fade-exit-active {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        /* Video Background Styles */
+        #bg-video {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            min-width: 100%;
+            min-height: 100%;
+            z-index: -2;
+            object-fit: cover;
+        }
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4); /* Dark overlay for better contrast */
+            z-index: -1;
+            backdrop-filter: blur(2px);
         }
     </style>
 </head>
-<body class="min-h-screen w-full flex flex-col items-center justify-center bg-transition p-6 text-slate-800">
+<body class="h-screen w-full flex flex-col items-center justify-center p-4 overflow-hidden">
 
-    <!-- Header -->
-    <div class="absolute top-6 flex items-center gap-2 text-white/90 drop-shadow-md select-none">
-        <i data-lucide="smile" class="w-8 h-8"></i>
-        <h1 class="text-2xl font-bold tracking-wider">JokeMachine</h1>
-    </div>
+    <!-- Video Background -->
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="https://cdn.pixabay.com/video/2016/11/15/6436-191745480_small.mp4?download" type="video/mp4">
+        Your browser does not support HTML5 video.
+    </video>
+    <div class="video-overlay"></div>
 
-    <!-- Main Card -->
-    <div id="card" class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-8 md:p-12 cursor-pointer card-transition hover:scale-[1.02] active:scale-[0.98] flex flex-col items-center text-center min-h-[400px] justify-center opacity-100 translate-y-0">
+    <!-- Main Container -->
+    <div class="relative w-full max-w-lg z-10">
         
-        <!-- Background Decorative Icon -->
-        <i data-lucide="quote" class="absolute top-8 left-8 text-gray-100 w-24 h-24 -z-10"></i>
-
-        <!-- Joke Counter -->
-        <div id="counter" class="absolute top-6 right-6 text-gray-400 text-sm font-medium uppercase tracking-widest select-none">
-            Joke 1 / 12
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2 drop-shadow-md">Tap-a-Joke</h1>
+            <p class="text-slate-200 drop-shadow-sm">Click the card for a new one!</p>
         </div>
 
-        <!-- Content Container -->
-        <div class="z-10 flex flex-col items-center gap-8 w-full">
+        <!-- Card -->
+        <div id="joke-card" class="joke-card bg-white/95 backdrop-blur-sm w-full min-h-[300px] rounded-3xl shadow-2xl hover:shadow-white/20 border border-white/20 flex flex-col items-center justify-center p-8 text-center relative group overflow-hidden transition-all duration-300">
             
-            <!-- Setup -->
-            <h2 id="setup" class="text-2xl md:text-4xl font-bold text-gray-800 leading-tight">
-                <!-- Setup text goes here -->
-            </h2>
+            <!-- Decorative Background Elements -->
+            <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-yellow-100 rounded-full opacity-50 blur-xl group-hover:bg-yellow-200 transition-colors"></div>
+            <div class="absolute bottom-0 left-0 -mb-4 -ml-4 w-32 h-32 bg-blue-100 rounded-full opacity-50 blur-xl group-hover:bg-blue-200 transition-colors"></div>
 
-            <!-- Punchline Section -->
-            <div id="punchline-container" class="min-h-[100px] flex items-center justify-center w-full">
-                <!-- Punchline or Placeholder goes here -->
+            <!-- Content Area -->
+            <div id="joke-content" class="relative z-10 w-full">
+                <!-- Joke will be injected here -->
             </div>
 
+            <!-- Tap Hint (Mobile friendly) -->
+            <div class="absolute bottom-4 text-slate-300 text-sm font-semibold uppercase tracking-wider animate-pulse">
+                Tap for Next
+            </div>
         </div>
 
-        <!-- Footer Hint -->
-        <div id="footer-hint" class="absolute bottom-6 text-gray-400 text-sm flex items-center gap-2 select-none">
-            <!-- Hint text goes here -->
+        <!-- Counter -->
+        <div class="mt-6 text-center">
+            <span id="joke-counter" class="bg-black/30 backdrop-blur-md px-4 py-1 rounded-full text-white/80 text-sm shadow-sm border border-white/10">
+                Joke 1
+            </span>
         </div>
 
     </div>
 
-    <!-- Instructions -->
-    <p class="mt-8 text-white/60 text-sm font-medium select-none text-center">
-        Press Space or Click to interact
-    </p>
+    <!-- Credit -->
+    <div class="fixed bottom-2 right-4 text-[10px] text-white/40 z-10">
+        Video by Vimeo-Free-Videos from Pixabay
+    </div>
 
     <script>
-        // Joke Data
-        const JOKES = [
+        const jokes = [
             { setup: "Why don't scientists trust atoms?", punchline: "Because they make up everything!" },
-            { setup: "Why did the scarecrow win an award?", punchline: "Because he was outstanding in his field!" },
+            { setup: "Why did the scarecrow win an award?", punchline: "Because he was outstanding in his field." },
             { setup: "How do you organize a space party?", punchline: "You planet." },
             { setup: "What do you call a fake noodle?", punchline: "An impasta." },
             { setup: "Why did the bicycle fall over?", punchline: "Because it was two-tired." },
             { setup: "What do you call a bear with no teeth?", punchline: "A gummy bear." },
-            { setup: "Why don't skeletons fight each other?", punchline: "They don't have the guts." },
-            { setup: "What do you call cheese that isn't yours?", punchline: "Nacho cheese." },
-            { setup: "Why couldn't the leopard play hide and seek?", punchline: "Because he was always spotted." },
-            { setup: "How does a penguin build its house?", punchline: "Igloos it together." },
-            { setup: "What did the math book say to the history book?", punchline: "I've got too many problems." },
-            { setup: "Why did the golfer bring two pairs of pants?", punchline: "In case he got a hole in one." }
+            { setup: "Why can't you give Elsa a balloon?", punchline: "Because she will let it go." },
+            { setup: "What do you call a pile of cats?", punchline: "A meowtain." },
+            { setup: "Why did the math book look sad?", punchline: "Because it had too many problems." },
+            { setup: "What did the ocean say to the beach?", punchline: "Nothing, it just waved." },
+            { setup: "Why do seagulls fly over the ocean?", punchline: "Because if they flew over the bay, they'd be bagels." },
+            { setup: "What do you call a magic dog?", punchline: "A Labracadabrador." },
+            { setup: "Why are elevator jokes so good?", punchline: "They work on so many levels." },
+            { setup: "What is an astronaut's favorite part of a computer?", punchline: "The space bar." },
+            { setup: "Why did the cookie go to the hospital?", punchline: "Because he felt crummy." },
+            { setup: "What do you call a sleeping dinosaur?", punchline: "A dino-snore." },
+            { setup: "Why was the belt arrested?", punchline: "For holding up a pair of pants." },
+            { setup: "What kind of shoes do ninjas wear?", punchline: "Sneakers." },
+            { setup: "Why couldn't the leopard play hide and seek?", punchline: "Because he was always spotted." }
         ];
 
-        // Background Gradients
-        const BG_COLORS = [
-            "linear-gradient(to bottom right, #60a5fa, #6366f1)", // blue-400 to indigo-500
-            "linear-gradient(to bottom right, #c084fc, #ec4899)", // purple-400 to pink-500
-            "linear-gradient(to bottom right, #4ade80, #14b8a6)", // green-400 to teal-500
-            "linear-gradient(to bottom right, #fb923c, #ef4444)", // orange-400 to red-500
-            "linear-gradient(to bottom right, #f472b6, #f43f5e)", // pink-400 to rose-500
-        ];
-
-        // State
         let currentIndex = 0;
-        let isPunchlineRevealed = false;
-        let isAnimating = false;
+        const jokeCard = document.getElementById('joke-card');
+        const jokeContent = document.getElementById('joke-content');
+        const jokeCounter = document.getElementById('joke-counter');
 
-        // Elements
-        const body = document.body;
-        const card = document.getElementById('card');
-        const setupEl = document.getElementById('setup');
-        const punchlineContainer = document.getElementById('punchline-container');
-        const footerHint = document.getElementById('footer-hint');
-        const counterEl = document.getElementById('counter');
+        // Sound Effect
+        const clickSound = new Audio('https://cdn.pixabay.com/download/audio/2025/01/20/audio_9afb73ceb5.mp3?filename=mouse-click-290204.mp3');
 
-        // Initial Render
-        function init() {
-            lucide.createIcons();
-            render();
-            updateBackground();
-        }
+        function renderJoke(joke, animate = false) {
+            // Update counter
+            jokeCounter.innerText = `Joke ${currentIndex + 1} of ${jokes.length}`;
 
-        function updateBackground() {
-            const bg = BG_COLORS[currentIndex % BG_COLORS.length];
-            body.style.backgroundImage = bg;
-        }
-
-        function render() {
-            const joke = JOKES[currentIndex];
-            
-            // Update Counter
-            counterEl.textContent = `Joke ${currentIndex + 1} / ${JOKES.length}`;
-
-            // Update Setup
-            setupEl.textContent = joke.setup;
-
-            // Update Punchline Area
-            if (isPunchlineRevealed) {
-                punchlineContainer.innerHTML = `
-                    <p class="text-xl md:text-3xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 animate-fade-in">
+            const html = `
+                <div class="space-y-6">
+                    <p class="text-2xl md:text-3xl font-semibold text-slate-700 leading-snug">
+                        "${joke.setup}"
+                    </p>
+                    <div class="w-16 h-1 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full mx-auto opacity-50"></div>
+                    <p class="text-xl md:text-2xl text-slate-600 font-medium text-purple-600">
                         ${joke.punchline}
                     </p>
-                `;
-                
-                footerHint.innerHTML = `
-                    <i data-lucide="refresh-ccw" class="w-3.5 h-3.5"></i>
-                    <span>Tap for next joke</span>
-                `;
-            } else {
-                punchlineContainer.innerHTML = `
-                    <div class="flex flex-col items-center gap-2 text-gray-400 animate-pulse-custom">
-                        <span class="text-sm font-semibold uppercase tracking-widest">Tap to reveal</span>
-                        <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    </div>
-                `;
-                
-                footerHint.innerHTML = `<span>Tap card to see the answer</span>`;
-            }
+                </div>
+            `;
 
-            // Re-initialize icons for newly added HTML
-            lucide.createIcons();
-        }
-
-        function handleInteraction() {
-            if (isAnimating) return;
-
-            if (!isPunchlineRevealed) {
-                // Reveal punchline
-                isPunchlineRevealed = true;
-                render();
-            } else {
-                // Next Joke Animation
-                isAnimating = true;
-                
-                // Fade out/slide down
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(1rem)';
+            if (animate) {
+                // Animate out
+                jokeContent.classList.add('fade-exit');
+                jokeContent.classList.add('fade-exit-active');
 
                 setTimeout(() => {
-                    // Update state
-                    let nextIndex = currentIndex + 1;
-                    if (nextIndex >= JOKES.length) nextIndex = 0;
-                    currentIndex = nextIndex;
-                    isPunchlineRevealed = false;
-
-                    // Update UI hidden
-                    render();
-                    updateBackground();
-
-                    // Fade in/slide up
+                    jokeContent.innerHTML = html;
+                    
+                    // Reset classes and animate in
+                    jokeContent.classList.remove('fade-exit', 'fade-exit-active');
+                    jokeContent.classList.add('fade-enter');
+                    
+                    // Trigger reflow
+                    void jokeContent.offsetWidth; 
+                    
+                    jokeContent.classList.add('fade-enter-active');
+                    
+                    // Cleanup enter classes
                     setTimeout(() => {
-                        card.style.opacity = '1';
-                        card.style.transform = 'translateY(0)';
-                        isAnimating = false;
-                    }, 50);
-                }, 300);
+                        jokeContent.classList.remove('fade-enter', 'fade-enter-active');
+                    }, 300);
+
+                }, 200); // Wait for exit animation
+            } else {
+                jokeContent.innerHTML = html;
             }
         }
 
-        // Event Listeners
-        card.addEventListener('click', handleInteraction);
+        // Initialize
+        renderJoke(jokes[0]);
 
-        window.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') {
-                e.preventDefault();
-                handleInteraction();
-            }
+        // Event Listener
+        jokeCard.addEventListener('click', () => {
+            // Play sound
+            clickSound.currentTime = 0; // Reset time to allow rapid clicking
+            clickSound.play().catch(e => console.log("Audio play blocked until user interaction", e));
+
+            // Increment index, loop back to 0 if at end
+            currentIndex = (currentIndex + 1) % jokes.length;
+            
+            // Render next joke
+            renderJoke(jokes[currentIndex], true);
         });
 
-        // Start
-        init();
+        // Add keyboard support (Space or ArrowRight)
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') {
+                e.preventDefault(); // Prevent scrolling on space
+                jokeCard.click();
+            }
+        });
 
     </script>
 </body>
